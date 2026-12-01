@@ -6,19 +6,20 @@
 
 #include <iostream>
 #include <fstream>
+#include <vector>
 using namespace std;
 
 /*@ <answer>
 
-i -> posiciones libres de la i a la n
-f(i, j) = pos de i a n, j es el ultimo q he puesto
+f[i] = formas de llegar al pivote i
 
-f(i, j) = f (i + 1, j) si pi < pj + S
-          max( f(i + 1, j), f (i + 1, i) + bi)
+f[0] = 1;
 
-f(i) = max(f(i + 1), b i + f(j))
-recorrer de n a 0
-mover j
+for (int k = 0; k <= ways; k++) {
+    if (i - k < 0) break;
+    
+    f[i] += f[i - k];
+}
 
 @ </answer> */
 
@@ -27,14 +28,28 @@ mover j
 // ================================================================
 //@ <answer>
 
+const int MOD = 1000000007;
+
+int resolver(int N, int F) {
+    vector<int> ways(N, 0);
+    ways[0] = 1;
+
+    for (int i = 1; i < N; i++) {
+        for (int j = 1; j <= F + 1; j++) {
+            if (i - j < 0) break;
+            ways[i] = (ways[i] + ways[i - j]) % MOD;
+        }
+    }
+
+    return ways[N - 1];
+}
+
 void resuelveCaso()
 {
+    int N, F;
+    cin >> N >> F;   
 
-   // leer los datos de la entrada
-
-   // resolver el caso posiblemente llamando a otras funciones
-
-   // escribir la solución
+    cout << resolver(N, F) << '\n';
 }
 
 //@ </answer>
