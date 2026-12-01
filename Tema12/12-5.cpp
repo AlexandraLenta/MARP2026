@@ -6,19 +6,27 @@
 
 #include <iostream>
 #include <fstream>
+#include <vector>
+#include "Matriz.h"
 using namespace std;
 
 /*@ <answer>
 
+f(i, j) = max beneficio conseguible considerando las posiciones de i a n, con j siendo el ultimo donde pongo 
 i -> posiciones libres de la i a la n
 f(i, j) = pos de i a n, j es el ultimo q he puesto
 
-f(i, j) = f (i + 1, j) si pi < pj + S
-          max( f(i + 1, j), f (i + 1, i) + bi)
+f(i, j) = f(i + 1, j) si pi < pj + S
+          max(f(i + 1, j), f(i + 1, i) + bi)
 
-f(i) = max(f(i + 1), b i + f(j))
+f(i) = max(f(i + 1), ben[i] + f(j))
 recorrer de n a 0
 mover j
+
+f[i] = maximo beneficio conseguible usando los locales 0 -> i - 1
+
+dos decisiones: poner f[i], o no ponerlo. si no lo ponemos, el beneficio es f[i + 1], si ponemos, el beneficio es beneficio[i] + beneficio[j], donde pos[j] >= pos[i] + S
+
  @ </answer> */
 
 // ================================================================
@@ -26,14 +34,65 @@ mover j
 // ================================================================
 //@ <answer>
 
+int resolver(vector<int> const& posiciones, vector<int> const& beneficios, int S, vector<int>& sol) {
+   int n = posiciones.size();
+   vector<int> f(n + 1, 0);
+   vector<int> sig(n, 0);
+
+   int j = n;
+   
+   for (int i = n - 1; i >= 0; i--) {
+      while (j > i + 1 && posiciones[j - 1] >= posiciones[i] + S) {
+         j--;
+      }
+
+      sig[i] = j;
+
+      f[i] = max(f[i + 1], beneficios[i] + f[j]);
+   }
+
+   sol = vector<int>();
+
+   int i = 0;
+   while (i < n) {
+      // significa que no lo hemos cogido
+      if (f[i] == f[i + 1]) {
+         i++;
+      }
+      else {
+         sol.push_back(posiciones[i]);
+         i = sig[i];
+      }
+   }
+
+   return f[0];
+}
+
 void resuelveCaso()
 {
+   int N, S;
+   cin >> N >> S;
 
-   // leer los datos de la entrada
+   vector<int> posiciones(N), beneficios(N);
 
-   // resolver el caso posiblemente llamando a otras funciones
+   int a;
+   for (int i = 0; i < N; i++) {
+      cin >> a;
+      posiciones[i] = a;
+   }
+   
+   for (int i = 0; i < N; i++) {
+      cin >> a;
+      beneficios[i] = a;
+   }
 
-   // escribir la solución
+   vector<int> sol;
+
+   cout << resolver(posiciones, beneficios, S, sol) << ": ";
+   for (auto& i : sol) {
+      cout << i << ' ';
+   }
+   cout << '\n';
 }
 
 //@ </answer>
