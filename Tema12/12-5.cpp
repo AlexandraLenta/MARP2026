@@ -12,21 +12,11 @@ using namespace std;
 
 /*@ <answer>
 
-f(i, j) = max beneficio conseguible considerando las posiciones de i a n, con j siendo el ultimo donde pongo 
-i -> posiciones libres de la i a la n
-f(i, j) = pos de i a n, j es el ultimo q he puesto
-
-f(i, j) = f(i + 1, j) si pi < pj + S
-          max(f(i + 1, j), f(i + 1, i) + bi)
-
-f(i) = max(f(i + 1), ben[i] + f(j))
-recorrer de n a 0
-mover j
-
 f[i] = maximo beneficio conseguible usando los locales 0 -> i - 1
 
 dos decisiones: poner f[i], o no ponerlo. si no lo ponemos, el beneficio es f[i + 1], si ponemos, el beneficio es beneficio[i] + beneficio[j], donde pos[j] >= pos[i] + S
-
+tenemos que tener en cuenta cual es el local mas cercano (j) en el que podriamos poner, si ponemos en i
+y veremos que nos da mejor, poner en i y comprobar j, o no poner en i
  @ </answer> */
 
 // ================================================================
