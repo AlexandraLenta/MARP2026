@@ -6,13 +6,19 @@
 
 #include <iostream>
 #include <fstream>
+#include <vector>
+#include <queue>
 using namespace std;
 
 /*@ <answer>
 
- Escribe aquí un comentario general sobre la solución, explicando cómo
- se resuelve el problema y cuál es el coste de la solución, en función
- del tamaño del problema.
+La solucion es la tupla (x1, ..., xn), donde xi es el indice de camino que va a limpiar el carro i
+
+La idea es maximizar la calidad total.
+
+Cota superior: maximo conseguible desde el carro que estamos mirando. Cogemos el maximo para cada
+carro, sin contar la restriccion de si ya ha sido limpiado el camino o no, si cabe o no el carro
+en dicho camino.
 
  @ </answer> */
 
@@ -21,14 +27,137 @@ using namespace std;
 // ================================================================
 //@ <answer>
 
+struct Nodo
+{
+   int k;       // nr del carro que estamos mirando
+   int calidad; // calidad acumulada
+   int calidad_estimada;
+   vector<bool> caminosCogidos;
+   bool operator<(Nodo const &otro) const
+   {
+      return otro.calidad_estimada > calidad_estimada;
+   }
+};
+
+void resolver(vector<int> const &anchuraCarros, vector<int> const &anchuraCaminos, vector<vector<int>> const &calidades, vector<int> const &maxDesde, int &mejor_calidad)
+{
+   int n = anchuraCarros.size();
+   int m = anchuraCaminos.size();
+
+   if (n == 0)
+   {
+      mejor_calidad = 0;
+      return;
+   }
+
+   Nodo Y; // raiz
+   Y.k = -1;
+   Y.calidad = 0;
+   Y.calidad_estimada = maxDesde[0];
+   Y.caminosCogidos = vector<bool>(m, false);
+
+   priority_queue<Nodo> cola;
+   cola.push(Y);
+
+   mejor_calidad = -1;
+
+   while (!cola.empty() && cola.top().calidad_estimada > mejor_calidad)
+   {
+      Y = cola.top();
+      cola.pop();
+
+      Nodo X(Y);
+
+      ++X.k;
+
+      // construir hijos -- cada camino
+      for (int i = 0; i < m; i++)
+      {
+         // si no hemos limpiado ya este camino y el carro cabe
+         if (!Y.caminosCogidos[i] && anchuraCarros[X.k] <= anchuraCaminos[i])
+         {
+            Nodo Z(X);
+
+            Z.caminosCogidos[i] = true;
+
+            Z.calidad = Y.calidad + calidades[Z.k][i];
+            Z.calidad_estimada = Z.calidad + maxDesde[Z.k + 1];
+
+            if (Z.calidad_estimada > mejor_calidad)
+            {
+               if (Z.k == n - 1)
+               {
+                  mejor_calidad = Z.calidad;
+               }
+               else
+               {
+                  cola.push(Z);
+               }
+            }
+         }
+      }
+
+      // hijo que no limpia nada
+      Nodo Z(X);
+      Z.calidad = Y.calidad;
+      Z.calidad_estimada = Z.calidad + maxDesde[Z.k + 1];
+      if (Z.calidad_estimada > mejor_calidad)
+      {
+         if (Z.k == n - 1)
+            mejor_calidad = Z.calidad;
+         else
+            cola.push(Z);
+      }
+   }
+}
+
 void resuelveCaso()
 {
+   int n, m;
+   cin >> n >> m;
 
-   // leer los datos de la entrada
+   vector<int> anchuraCarros(n, 0);
+   int a;
+   for (int i = 0; i < n; i++)
+   {
+      cin >> a;
+      anchuraCarros[i] = a;
+   }
 
-   // resolver el caso posiblemente llamando a otras funciones
+   vector<int> anchuraCaminos(m, 0);
+   for (int i = 0; i < m; i++)
+   {
+      cin >> a;
+      anchuraCaminos[i] = a;
+   }
 
-   // escribir la solución
+   vector<vector<int>> calidades(n, vector<int>(m));
+   vector<int> maxCalidadPorCarro(n, 0);
+
+   for (int i = 0; i < n; i++)
+   {
+      for (int j = 0; j < m; j++)
+      {
+         cin >> a;
+         calidades[i][j] = a;
+         // si el carro cabe y la calidad es mayor
+         if (anchuraCarros[i] <= anchuraCaminos[j] && a > maxCalidadPorCarro[i])
+            maxCalidadPorCarro[i] = a;
+      }
+   }
+
+   vector<int> maximaCalidadDesde(n + 1, 0);
+
+   for (int i = n - 1; i >= 0; i--)
+   {
+      maximaCalidadDesde[i] = maximaCalidadDesde[i + 1] + maxCalidadPorCarro[i];
+   }
+
+   int max;
+
+   resolver(anchuraCarros, anchuraCaminos, calidades, maximaCalidadDesde, max);
+
+   cout << max << '\n';
 }
 
 //@ </answer>
