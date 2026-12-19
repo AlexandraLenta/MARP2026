@@ -25,33 +25,37 @@ using namespace std;
 
 void resuelveCaso()
 {
-    int N;
-    cin >> N;
+   int N;
+   cin >> N;
 
-    int d, h, m, dur; char c;
-    vector<pair<long long, long long>> movies(N);
+   int d, h, m, dur;
+   char c;
+   vector<pair<long long, long long>> movies(N);
 
-    for (int i = 0; i < N; i++) {
-        cin >> d >> h >> c >> m >> dur;
-        
-        int startHour = (long long)(d - 1) * 1440 + h * 60 + m;
-        int endHour = startHour + dur + 10;
-        movies[i] = { endHour, startHour };
-    }
+   for (int i = 0; i < N; i++)
+   {
+      cin >> d >> h >> c >> m >> dur;
 
-    sort(movies.begin(), movies.end());
+      int startHour = (long long)(d - 1) * 1440 + h * 60 + m;
+      int endHour = startHour + dur + 10;
+      movies[i] = {endHour, startHour};
+   }
 
-    int moviesWatched = 0;
-    long long latestEnd = -1;
+   sort(movies.begin(), movies.end());
 
-    for (int i = 0; i < N; i++) {
-        if (movies[i].second >= latestEnd) {
-            moviesWatched++;
-            latestEnd = movies[i].first;
-        }
-    }
+   int moviesWatched = 0;
+   long long latestEnd = -1;
 
-    cout << moviesWatched << '\n';
+   for (int i = 0; i < N; i++)
+   {
+      if (movies[i].second >= latestEnd)
+      {
+         moviesWatched++;
+         latestEnd = movies[i].first;
+      }
+   }
+
+   cout << moviesWatched << '\n';
 }
 
 //@ </answer>
